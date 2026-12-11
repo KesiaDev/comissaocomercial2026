@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Commission rules live only in `src/lib/comissoes.ts` (pure, covered by `src/test/comissoes.test.ts`); UI and server code call it and never re-implement a rule. Why: one tested source for money.
+- Monthly figures are computed on the server (`src/lib/fecho.server.ts` via `getFecho`) and filtered per role there; sellers have no table access to sales, Wise, corrections or adjustments. Why: sellers must never receive other sellers' data.
+- Roulette draws happen only in the `girarRoleta` server function and `giros` rows are insert-only from the server. Why: results must not be forgeable or repeatable.
+- Month state rules (only the approver approves/returns/reopens, open pendências block approval, history) are enforced by the `meses_regras` database trigger, not just the UI.
+- Staff writes (corrections, Wise, adjustments, notes, conversation) go from the browser through the Supabase client under RLS; server functions are for computed reads and privileged actions.
+- UI copy is European Portuguese; colours come from tokens in `src/styles.css` (per-seller colours are `--v-<vendedor>`).
+- Invites: a row in `convites` gives the role when the account is created (trigger `handle_new_user`); accounts without an invite get no role and see nothing.
