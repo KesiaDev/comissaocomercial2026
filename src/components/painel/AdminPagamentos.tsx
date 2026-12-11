@@ -62,7 +62,7 @@ export function AdminPagamentos({ dados, mes }: { dados: Dados; mes: string }) {
                 <td className="px-3 py-2.5"><ChipVendedor v={f.vendedor} /></td>
                 {colunas.map(([t, c]) => (
                   <td key={t} className={`px-3 py-2.5 text-right tabular-nums ${c === "aPagar" ? "font-bold text-primary" : ""}`}>
-                    {dinheiro(c === "descontoSplit" ? -f[c] : f[c], f.moeda)}
+                    {dinheiro(c === "descontoSplit" && f[c] !== 0 ? -f[c] : f[c], f.moeda)}
                   </td>
                 ))}
               </tr>

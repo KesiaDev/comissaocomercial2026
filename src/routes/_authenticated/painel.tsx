@@ -102,7 +102,7 @@ function Painel() {
               <Link to="." search={(p) => ({ ...p, mes: somarMes(mes, -1) })} aria-label="Mês anterior" className="grid size-8 place-items-center rounded-full hover:bg-card">
                 <ChevronLeft className="size-4" />
               </Link>
-              <span className="min-w-36 text-center text-sm font-semibold capitalize">{nomeMes(mes)}</span>
+              <span className="min-w-36 text-center text-sm font-semibold first-letter:uppercase">{nomeMes(mes)}</span>
               <Link to="." search={(p) => ({ ...p, mes: somarMes(mes, 1) })} aria-label="Mês seguinte" className="grid size-8 place-items-center rounded-full hover:bg-card">
                 <ChevronRight className="size-4" />
               </Link>
