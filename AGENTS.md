@@ -37,4 +37,4 @@ use the editor.
 - Month state rules (only the approver approves/returns/reopens, open pendências block approval, history) are enforced by the `meses_regras` database trigger, not just the UI.
 - Staff writes (corrections, Wise, adjustments, notes, conversation) go from the browser through the Supabase client under RLS; server functions are for computed reads and privileged actions.
 - UI copy is European Portuguese; colours come from tokens in `src/styles.css` (per-seller colours are `--v-<vendedor>`).
-- Invites: a row in `convites` gives the role when the account is created (trigger `handle_new_user`); accounts without an invite get no role and see nothing.
+- Access: people sign in with a simple login name mapped to an internal address by `src/lib/login.ts`; only the admin creates accounts and sets passwords (`criarAcesso`/`definirSenha`), public sign-up is off, and the `convites` row gives the role via trigger `handle_new_user`. Why: the owner wants login + password only, no e-mail flows.

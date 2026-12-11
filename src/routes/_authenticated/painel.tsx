@@ -141,7 +141,7 @@ function Painel() {
           <div className="cartao mx-auto mt-10 max-w-md text-center">
             <h1 className="text-2xl font-bold">Ainda sem acesso</h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              A tua conta existe, mas ainda não tem um perfil atribuído. Pede à Késia para te convidar com este e-mail.
+              A tua conta existe, mas ainda não tem um perfil atribuído. Pede à Késia para te dar acesso.
             </p>
           </div>
         ) : !staff ? (

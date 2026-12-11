@@ -1,12 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 import { FATIAS, VENDEDORES, ehVendedor, totalizar, type Roda, type Vendedor } from "./comissoes";
-import { carregarMes, enviarConvite, gravarGiro } from "./fecho.server";
+import { carregarMes, criarConta, gravarGiro, mudarSenha } from "./fecho.server";
 import { MES_VALIDO } from "./formato";
+import { emailDoLogin, loginDoEmail } from "./login";
 
 const entradaMes = z.object({ mes: z.string().regex(MES_VALIDO) });
 
@@ -29,7 +29,7 @@ export const getFecho = createServerFn({ method: "GET" })
           ? "vendedor"
           : null;
     const meuVendedor: Vendedor | null = ehVendedor(perfil.data?.vendedor) ? perfil.data.vendedor : null;
-    const nome = perfil.data?.nome || perfil.data?.email || "";
+    const nome = perfil.data?.nome || loginDoEmail(perfil.data?.email ?? "");
     if (!papel) return { papel, nome, meuVendedor, dados: null };
 
     const { info, giros, resultado } = await carregarMes(data.mes);
@@ -86,12 +86,15 @@ export const girarRoleta = createServerFn({ method: "POST" })
     return { fatia, valor };
   });
 
-export const convidarUtilizador = createServerFn({ method: "POST" })
+const senhaValida = z.string().min(8).max(72);
+
+export const criarAcesso = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
       .object({
-        email: z.string().trim().toLowerCase().email().max(255),
+        login: z.string().trim().min(2).max(60),
+        senha: senhaValida,
         nome: z.string().trim().max(100),
         perfil: z.enum(["vendedor", "admin", "aprovador"]),
         vendedor: z.enum(VENDEDORES).nullable(),
@@ -103,19 +106,33 @@ export const convidarUtilizador = createServerFn({ method: "POST" })
       _user_id: context.userId,
       _role: "admin",
     });
-    if (!admin) throw new Error("Só a administradora pode convidar pessoas.");
+    if (!admin) throw new Error("Só a administradora pode criar acessos.");
+    const email = emailDoLogin(data.login);
+    if (!z.string().email().safeParse(email).success) throw new Error("Login inválido: usa só letras e números.");
     // Gravado como a própria admin: as regras de acesso da base de dados aplicam-se.
     const { error } = await context.supabase.from("convites").upsert({
-      email: data.email,
+      email,
       nome: data.nome,
       perfil: data.perfil,
       vendedor: data.vendedor,
       criado_por: context.userId,
     });
     if (error) throw new Error(error.message);
-    const origem = getRequestHeader("origin") ?? "";
-    const enviado = origem ? await enviarConvite(data.email, `${origem}/reset-password`) : false;
-    return { enviado };
+    await criarConta(email, data.senha);
+    return { login: loginDoEmail(email) };
+  });
+
+export const definirSenha = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ userId: z.string().uuid(), senha: senhaValida }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: admin } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (!admin) throw new Error("Só a administradora pode mudar senhas.");
+    await mudarSenha(data.userId, data.senha);
+    return { ok: true };
   });
 
 export const buscarCotacao = createServerFn({ method: "GET" })

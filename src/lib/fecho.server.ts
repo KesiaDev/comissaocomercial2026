@@ -79,8 +79,17 @@ export async function gravarGiro(g: {
   if (error) throw new Error("Este giro já foi feito. Atualiza a página.");
 }
 
-export async function enviarConvite(email: string, redirectTo: string) {
-  const { error } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, { redirectTo });
-  if (error) console.error("[convite]", error.message);
-  return !error;
+/** Cria a conta já ativa; o perfil vem da linha em `convites` (trigger handle_new_user). */
+export async function criarConta(email: string, senha: string) {
+  const { error } = await supabaseAdmin.auth.admin.createUser({ email, password: senha, email_confirm: true });
+  if (!error) return;
+  console.error("[criar conta]", error.message);
+  throw new Error(/already|registered|exists/i.test(error.message) ? "Já existe uma pessoa com este login." : "Não foi possível criar o acesso. Tenta uma senha mais forte.");
+}
+
+export async function mudarSenha(userId: string, senha: string) {
+  const { error } = await supabaseAdmin.auth.admin.updateUserById(userId, { password: senha });
+  if (!error) return;
+  console.error("[mudar senha]", error.message);
+  throw new Error("Não foi possível mudar a senha. Tenta uma senha mais forte.");
 }

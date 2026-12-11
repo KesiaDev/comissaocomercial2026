@@ -62,9 +62,9 @@ function EscolherSenha() {
         {pronto === "espera" && <p className="mt-4 text-sm text-muted-foreground">A abrir o teu link…</p>}
         {pronto === "nao" && (
           <p className="mt-4 text-sm text-muted-foreground">
-            Este link já não é válido. Pede um novo em{" "}
+            Este link já não é válido. Pede uma senha nova à Késia e entra em{" "}
             <Link to="/auth" className="font-medium text-primary underline underline-offset-4">
-              Entrar → Esqueci a senha
+              Entrar
             </Link>
             .
           </p>

@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { ehVendedor } from "@/lib/comissoes";
-import { convidarUtilizador, type Papel } from "@/lib/fecho.functions";
+import { criarAcesso, definirSenha, type Papel } from "@/lib/fecho.functions";
+import { loginDoEmail } from "@/lib/login";
 
 import { EscolherVendedor, gravar } from "./comum";
 
@@ -30,14 +31,24 @@ export function AdminUtilizadores({ podeGerir }: { podeGerir: boolean }) {
       return { perfis: perfis.data ?? [], roles: roles.data ?? [], convites: convites.data ?? [], eu: eu.data.user?.id };
     },
   });
-  const [f, setF] = useState<{ nome: string; email: string; perfil: Papel; vendedor: string }>({ nome: "", email: "", perfil: "vendedor", vendedor: "gisele" });
-  const convidar = useServerFn(convidarUtilizador);
-  const convite = useMutation({
-    mutationFn: () => convidar({ data: { nome: f.nome, email: f.email, perfil: f.perfil, vendedor: ehVendedor(f.vendedor) ? f.vendedor : null } }),
+  const [f, setF] = useState<{ nome: string; login: string; senha: string; perfil: Papel; vendedor: string }>({ nome: "", login: "", senha: "", perfil: "vendedor", vendedor: "gisele" });
+  const criar = useServerFn(criarAcesso);
+  const novo = useMutation({
+    mutationFn: () => criar({ data: { nome: f.nome, login: f.login, senha: f.senha, perfil: f.perfil, vendedor: ehVendedor(f.vendedor) ? f.vendedor : null } }),
     onSuccess: (r) => {
-      toast.success(r.enviado ? "Convite enviado por e-mail." : "Convite registado. A pessoa já pode entrar em «Primeiro acesso» com este e-mail.");
-      setF({ ...f, nome: "", email: "" });
+      toast.success(`Acesso criado. Login: ${r.login}`);
+      setF({ ...f, nome: "", login: "", senha: "" });
       recarregar();
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const [troca, setTroca] = useState<{ id: string; senha: string } | null>(null);
+  const definir = useServerFn(definirSenha);
+  const novaSenha = useMutation({
+    mutationFn: (t: { id: string; senha: string }) => definir({ data: { userId: t.id, senha: t.senha } }),
+    onSuccess: () => {
+      toast.success("Senha nova guardada.");
+      setTroca(null);
     },
     onError: (e) => toast.error(e.message),
   });
@@ -58,15 +69,16 @@ export function AdminUtilizadores({ podeGerir }: { podeGerir: boolean }) {
     <div className="space-y-6">
       {podeGerir && (
         <form
-          className="cartao grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
+          className="cartao grid gap-3 sm:grid-cols-2 lg:grid-cols-6"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
-            convite.mutate();
+            novo.mutate();
           }}
         >
-          <h3 className="text-lg font-bold sm:col-span-2 lg:col-span-5">Convidar pessoa</h3>
+          <h3 className="text-lg font-bold sm:col-span-2 lg:col-span-6">Criar acesso</h3>
           <div><Label htmlFor="u-nome">Nome</Label><Input id="u-nome" required value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} /></div>
-          <div><Label htmlFor="u-email">E-mail</Label><Input id="u-email" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
+          <div><Label htmlFor="u-login">Login</Label><Input id="u-login" required autoCapitalize="none" value={f.login} onChange={(e) => setF({ ...f, login: e.target.value })} /></div>
+          <div><Label htmlFor="u-senha">Senha (mín. 8)</Label><Input id="u-senha" required minLength={8} value={f.senha} onChange={(e) => setF({ ...f, senha: e.target.value })} /></div>
           <div>
             <Label htmlFor="u-perfil">Perfil</Label>
             <select id="u-perfil" className="campo" value={f.perfil} onChange={(e) => setF({ ...f, perfil: e.target.value as Papel })}>
@@ -74,14 +86,14 @@ export function AdminUtilizadores({ podeGerir }: { podeGerir: boolean }) {
             </select>
           </div>
           <div><Label htmlFor="u-vend">É o vendedor</Label><EscolherVendedor id="u-vend" rotulo="É o vendedor" valor={f.vendedor} onChange={(v) => setF({ ...f, vendedor: v })} vazio="Não vende" /></div>
-          <div className="flex items-end"><Button type="submit" disabled={convite.isPending} className="w-full">Convidar</Button></div>
+          <div className="flex items-end"><Button type="submit" disabled={novo.isPending} className="w-full">Criar</Button></div>
         </form>
       )}
 
       <section className="cartao overflow-x-auto p-0">
-        <table className="w-full min-w-[720px] text-sm">
+        <table className="w-full min-w-[860px] text-sm">
           <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
-            <tr>{["Nome", "E-mail", "Perfil", "Vendedor"].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}</tr>
+            <tr>{["Nome", "Login", "Perfil", "Vendedor", "Senha"].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y">
             {d?.perfis.map((p) => {
@@ -90,7 +102,7 @@ export function AdminUtilizadores({ podeGerir }: { podeGerir: boolean }) {
               return (
                 <tr key={p.id}>
                   <td className="px-4 py-2.5 font-medium">{p.nome || "—"}{p.id === d.eu && <span className="text-muted-foreground"> (tu)</span>}</td>
-                  <td className="px-4 py-2.5">{p.email}</td>
+                  <td className="px-4 py-2.5">{loginDoEmail(p.email)}</td>
                   <td className="px-4 py-2.5">
                     {editavel ? (
                       <select aria-label={`Perfil de ${p.email}`} className="campo" value={perfil} onChange={(e) => void mudarPerfil(p.id, e.target.value)}>
@@ -106,18 +118,29 @@ export function AdminUtilizadores({ podeGerir }: { podeGerir: boolean }) {
                       }} />
                     ) : (p.vendedor ?? "—")}
                   </td>
+                  <td className="px-4 py-2.5">
+                    {podeGerir && (troca?.id === p.id ? (
+                      <form className="flex gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); novaSenha.mutate(troca); }}>
+                        <Input aria-label={`Senha nova de ${loginDoEmail(p.email)}`} required minLength={8} autoFocus className="h-9 w-36" value={troca.senha} onChange={(e) => setTroca({ id: p.id, senha: e.target.value })} />
+                        <Button type="submit" size="sm" disabled={novaSenha.isPending}>Guardar</Button>
+                        <Button type="button" variant="ghost" size="sm" onClick={() => setTroca(null)}>Cancelar</Button>
+                      </form>
+                    ) : (
+                      <Button variant="ghost" size="sm" onClick={() => setTroca({ id: p.id, senha: "" })}>Nova senha</Button>
+                    ))}
+                  </td>
                 </tr>
               );
             })}
             {pendentes.map((c) => (
               <tr key={c.email} className="text-muted-foreground">
                 <td className="px-4 py-2.5">{c.nome || "—"}</td>
-                <td className="px-4 py-2.5">{c.email}</td>
-                <td className="px-4 py-2.5">{NOME_PERFIL[c.perfil]} · convite por aceitar</td>
+                <td className="px-4 py-2.5">{loginDoEmail(c.email)}</td>
+                <td className="px-4 py-2.5">{NOME_PERFIL[c.perfil]} · sem conta criada</td>
                 <td className="px-4 py-2.5">
                   {podeGerir && (
-                    <Button variant="ghost" size="sm" onClick={async () => { if (await gravar(supabase.from("convites").delete().eq("email", c.email), "Convite cancelado.")) recarregar(); }}>
-                      Cancelar convite
+                    <Button variant="ghost" size="sm" onClick={async () => { if (await gravar(supabase.from("convites").delete().eq("email", c.email), "Removido.")) recarregar(); }}>
+                      Remover
                     </Button>
                   )}
                 </td>
