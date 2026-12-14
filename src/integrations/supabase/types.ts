@@ -222,6 +222,7 @@ export type Database = {
           id: string
           roleta_fora: boolean
           updated_at: string
+          wise_sincronizado_em: string | null
         }
         ComputedFields: never
         Insert: {
@@ -231,6 +232,7 @@ export type Database = {
           id: string
           roleta_fora?: boolean
           updated_at?: string
+          wise_sincronizado_em?: string | null
         }
         Update: {
           cotacao_eur?: number | null
@@ -239,6 +241,7 @@ export type Database = {
           id?: string
           roleta_fora?: boolean
           updated_at?: string
+          wise_sincronizado_em?: string | null
         }
         Relationships: []
       }
@@ -387,6 +390,7 @@ export type Database = {
           evento: boolean
           id: string
           mes: string
+          origem_chave: string | null
           produto: string
           recebimento: string
           valor_cheio: number | null
@@ -402,6 +406,7 @@ export type Database = {
           evento?: boolean
           id?: string
           mes: string
+          origem_chave?: string | null
           produto?: string
           recebimento?: string
           valor_cheio?: number | null
@@ -416,6 +421,7 @@ export type Database = {
           evento?: boolean
           id?: string
           mes?: string
+          origem_chave?: string | null
           produto?: string
           recebimento?: string
           valor_cheio?: number | null

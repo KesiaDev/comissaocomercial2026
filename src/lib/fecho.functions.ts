@@ -151,3 +151,13 @@ export const buscarCotacao = createServerFn({ method: "GET" })
     const corpo = (await r.json()) as { date?: string; rates?: { BRL?: number } };
     return { cotacao: corpo.rates?.BRL ?? null, data: corpo.date ?? null };
   });
+
+export const sincronizarWise = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => entradaMes.parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: staff } = await context.supabase.rpc("is_staff", { _user_id: context.userId });
+    if (!staff) throw new Error("Sem acesso.");
+    const { sincronizarWiseDoMes } = await import("./wise-sync.server");
+    return sincronizarWiseDoMes(data.mes);
+  });

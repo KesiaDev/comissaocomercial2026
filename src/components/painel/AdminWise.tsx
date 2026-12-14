@@ -1,12 +1,16 @@
+import { useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { sincronizarWise } from "@/lib/fecho.functions";
 import { dataCurta, dinheiro, nomeMes, percent } from "@/lib/formato";
 
-import { ChipVendedor, EscolherVendedor, gravar, useRecarregar, type Dados } from "./comum";
+import { EscolherVendedor, gravar, useRecarregar, type Dados } from "./comum";
 
 const VAZIO = { data: "", recebimento: "", valor: "", produto: "", descricao: "", vendedor: "", cheio: "", meta: false, evento: false };
 
@@ -15,6 +19,31 @@ export function AdminWise({ dados, mes }: { dados: Dados; mes: string }) {
   const [f, setF] = useState({ ...VAZIO, data: `${mes}-01` });
   const por = (p: Partial<typeof VAZIO>) => setF((a) => ({ ...a, ...p }));
   const num = (s: string) => Number(s.replace(",", "."));
+  const chamarSinc = useServerFn(sincronizarWise);
+  const sinc = useMutation({
+    mutationFn: () => chamarSinc({ data: { mes } }),
+    onSuccess: (r) => {
+      if (r.semAba) {
+        toast.info(`A aba ${r.aba} ainda não existe na planilha Wise.`);
+        return;
+      }
+      const partes = [];
+      if (r.novas > 0) partes.push(`${r.novas} ${r.novas === 1 ? "novo" : "novos"}`);
+      if (r.atualizadas > 0) partes.push(`${r.atualizadas} ${r.atualizadas === 1 ? "atualizado" : "atualizados"}`);
+      toast.success(
+        partes.length > 0
+          ? `Planilha Wise atualizada (${partes.join(", ")}).`
+          : `Planilha Wise já está em dia (${r.encontradas} recebimentos).`,
+      );
+      recarregar();
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const ultimaSinc = dados.mes.wise_sincronizado_em
+    ? new Intl.DateTimeFormat("pt-PT", { dateStyle: "short", timeStyle: "short" }).format(
+        new Date(dados.mes.wise_sincronizado_em),
+      )
+    : null;
 
   async function adicionar(e: FormEvent) {
     e.preventDefault();
@@ -41,6 +70,19 @@ export function AdminWise({ dados, mes }: { dados: Dados; mes: string }) {
 
   return (
     <div className="space-y-4">
+      <section className="cartao flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-base font-bold">Planilha Wise ligada online</h3>
+          <p className="text-sm text-muted-foreground">
+            Atualiza automaticamente de hora em hora (sem perder os vendedores nem marcações que já definiste).
+            {ultimaSinc ? ` Última atualização: ${ultimaSinc}.` : ""}
+          </p>
+        </div>
+        <Button variant="outline" disabled={sinc.isPending} onClick={() => sinc.mutate()}>
+          {sinc.isPending ? "A atualizar…" : "Atualizar agora"}
+        </Button>
+      </section>
+
       <form onSubmit={adicionar} className="cartao grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <h3 className="text-lg font-bold sm:col-span-2 lg:col-span-4">Adicionar recebimento Wise</h3>
         <div><Label htmlFor="w-data">Data</Label><Input id="w-data" type="date" required value={f.data} onChange={(e) => por({ data: e.target.value })} /></div>
@@ -70,16 +112,44 @@ export function AdminWise({ dados, mes }: { dados: Dados; mes: string }) {
                   <td className="px-3 py-2">{l.recebimento}{l.descricao && <span className="block text-xs text-muted-foreground">{l.descricao}</span>}</td>
                   <td className="px-3 py-2">{l.produto}</td>
                   <td className="px-3 py-2">
-                    {l.vendedor ? <ChipVendedor v={l.vendedor} /> : (
-                      <EscolherVendedor rotulo={`Vendedor de ${l.recebimento}`} valor="" vazio="Atribuir…" onChange={async (v) => {
-                        if (v && (await gravar(supabase.from("wise").update({ vendedor: v }).eq("id", l.id)))) recarregar();
-                      }} />
-                    )}
+                    <EscolherVendedor
+                      rotulo={`Vendedor de ${l.recebimento}`}
+                      valor={l.vendedor ?? ""}
+                      vazio="Por atribuir"
+                      onChange={async (v) => {
+                        if (await gravar(supabase.from("wise").update({ vendedor: v || null }).eq("id", l.id))) recarregar();
+                      }}
+                    />
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">{dinheiro(l.valorEUR, "EUR")}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{l.taxa ? percent(l.taxa) : "—"}</td>
                   <td className="px-3 py-2 text-right font-semibold tabular-nums">{l.evento ? "Evento" : dinheiro(l.comissao, l.moeda)}</td>
-                  <td className="px-3 py-2">{l.contaMeta ? "Sim" : "Não"}{l.roda && ` · giro ${l.roda}`}</td>
+                  <td className="px-3 py-2">
+                    <div className="flex flex-wrap items-center gap-3 text-xs">
+                      <label className="inline-flex items-center gap-1.5">
+                        <input
+                          type="checkbox"
+                          className="size-3.5 accent-primary"
+                          checked={l.contaMeta}
+                          onChange={async (e) => {
+                            if (await gravar(supabase.from("wise").update({ conta_meta: e.target.checked }).eq("id", l.id))) recarregar();
+                          }}
+                        />
+                        Meta{l.roda ? ` (${l.roda})` : ""}
+                      </label>
+                      <label className="inline-flex items-center gap-1.5">
+                        <input
+                          type="checkbox"
+                          className="size-3.5 accent-primary"
+                          checked={l.evento}
+                          onChange={async (e) => {
+                            if (await gravar(supabase.from("wise").update({ evento: e.target.checked }).eq("id", l.id))) recarregar();
+                          }}
+                        />
+                        Evento
+                      </label>
+                    </div>
+                  </td>
                   <td className="px-3 py-2 text-right">
                     <Button variant="ghost" size="sm" onClick={async () => {
                       if (await gravar(supabase.from("wise").delete().eq("id", l.id), "Recebimento apagado.")) recarregar();

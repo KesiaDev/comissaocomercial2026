@@ -7,6 +7,7 @@ export interface MesInfo {
   estado: string;
   cotacao_eur: number | null;
   roleta_fora: boolean;
+  wise_sincronizado_em: string | null;
 }
 export interface GiroFeito {
   id: string;
@@ -53,6 +54,7 @@ export async function carregarMes(
     estado: linhaMes.data?.estado ?? "rascunho",
     cotacao_eur: linhaMes.data?.cotacao_eur ?? null,
     roleta_fora: linhaMes.data?.roleta_fora ?? false,
+    wise_sincronizado_em: linhaMes.data?.wise_sincronizado_em ?? null,
   };
   const girosFeitos = ok(giros);
   const entrada: EntradaMes = {
