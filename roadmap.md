@@ -6,3 +6,4 @@
 - [ ] Leitura automática da planilha "Wise recebimentos" — espera pelo link e pelo acesso de leitura
 - [ ] "Publicar" pagamentos — a definição estava na parte cortada do primeiro ficheiro
 - [ ] Confirmar com a Késia: gestão de 1% com ou sem 0,935 na Hotmart; % de "outros produtos" para Gisele/Rita/João; valor cheio em vendas parceladas; validar novembro/2026 com dados reais
+- [x] Marcar as vendas sem equipa de novembro/2026 como sem comissão e voltar a conferir o fecho
