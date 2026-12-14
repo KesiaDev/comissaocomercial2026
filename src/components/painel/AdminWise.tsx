@@ -93,7 +93,7 @@ export function AdminWise({ dados, mes }: { dados: Dados; mes: string }) {
         <div><Label htmlFor="w-vend">Vendedor</Label><EscolherVendedor id="w-vend" rotulo="Vendedor" valor={f.vendedor} onChange={(v) => por({ vendedor: v })} vazio="Por atribuir" /></div>
         <div className="sm:col-span-2"><Label htmlFor="w-desc">Descrição</Label><Input id="w-desc" value={f.descricao} onChange={(e) => por({ descricao: e.target.value })} /></div>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-primary" checked={f.meta} onChange={(e) => por({ meta: e.target.checked })} />Conta para a meta (venda nova)</label>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-primary" checked={f.evento} onChange={(e) => por({ evento: e.target.checked })} />Pagamento de evento (sem comissão)</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-primary" checked={f.evento} onChange={(e) => por({ evento: e.target.checked })} />Sem comissão (evento ou produto fora da equipa)</label>
         <div className="sm:col-span-2 lg:col-span-2 lg:text-right"><Button type="submit">Adicionar</Button></div>
       </form>
 
@@ -123,7 +123,7 @@ export function AdminWise({ dados, mes }: { dados: Dados; mes: string }) {
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">{dinheiro(l.valorEUR, "EUR")}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{l.taxa ? percent(l.taxa) : "—"}</td>
-                  <td className="px-3 py-2 text-right font-semibold tabular-nums">{l.evento ? "Evento" : dinheiro(l.comissao, l.moeda)}</td>
+                  <td className="px-3 py-2 text-right font-semibold tabular-nums">{l.evento ? "Sem comissão" : dinheiro(l.comissao, l.moeda)}</td>
                   <td className="px-3 py-2">
                     <div className="flex flex-wrap items-center gap-3 text-xs">
                       <label className="inline-flex items-center gap-1.5">
@@ -146,7 +146,7 @@ export function AdminWise({ dados, mes }: { dados: Dados; mes: string }) {
                             if (await gravar(supabase.from("wise").update({ evento: e.target.checked }).eq("id", l.id))) recarregar();
                           }}
                         />
-                        Evento
+                        Sem comissão
                       </label>
                     </div>
                   </td>

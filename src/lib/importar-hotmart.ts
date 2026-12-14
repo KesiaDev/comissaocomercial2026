@@ -25,7 +25,8 @@ type Campo = keyof Omit<VendaImportada, "mes">;
 // A ordem importa: o primeiro padrão que servir fica com a coluna.
 const PADROES: [Campo, (h: string) => boolean][] = [
   ["taxa_cambio_recebido", (h) => h.includes("cambio") && h.includes("recebido")],
-  ["taxa_cambio_real", (h) => h.includes("cambio")],
+  // O export tem também uma coluna "Taxa de Câmbio" simples, que não serve: só vale a "Real".
+  ["taxa_cambio_real", (h) => h.includes("cambio") && h.includes("real")],
   ["transacao", (h) => h.includes("transacao") && !h.includes("data")],
   ["recorrencia", (h) => h.includes("recorrencia")],
   ["numero_parcelas", (h) => h.includes("parcela")],

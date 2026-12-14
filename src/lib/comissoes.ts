@@ -445,7 +445,11 @@ export function calcularMes(e: EntradaMes): ResultadoMes {
       }
     }
 
-    if (categoria !== "renovacao" && vendedor !== "kesia") de("kesia").baseGestao += valorBRL * FATOR_HOTMART;
+    // Gestão da Késia: 1% sobre o valor cheio da venda (sem o fator Hotmart). Para quem
+    // recebe em euros, vale o valor em euros convertido pela cotação do mês, como no Master.
+    if (categoria !== "renovacao" && vendedor !== "kesia") {
+      de("kesia").baseGestao += MOEDA_VENDEDOR[vendedor] === "EUR" ? valorEUR * cotacao : valorBRL;
+    }
 
     const primeira = v.recorrencia == null || v.recorrencia <= 1;
     const contaMeta = primeira && CATEGORIAS_META.includes(categoria);

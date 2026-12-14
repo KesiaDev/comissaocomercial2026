@@ -5,8 +5,8 @@ import { lerHotmartCsv } from "@/lib/importar-hotmart";
 describe("importar ficheiro da Hotmart", () => {
   it("lê as colunas do export, números com vírgula e datas dd/mm/aaaa", () => {
     const csv = [
-      "Produto;Afiliado;Transação;Moeda;Preço do produto;Número da parcela;Recorrência;Data de venda;Status;Nome;Email;Origem de checkout;Taxa de câmbio real;Taxa de câmbio do valor recebido",
-      "Mentoria;Késia;HP123;EUR;1.497,50;12;1;05/12/2026 14:30:10;Aprovado;Ana;ana@x.pt;ig_rita;6,21;0,98",
+      "Produto;Afiliado;Transação;Moeda;Preço do produto;Taxa de Câmbio;Número da parcela;Recorrência;Data de venda;Status;Nome;Email;Origem de checkout;Taxa de câmbio real;Taxa de câmbio do valor recebido",
+      "Mentoria;Késia;HP123;EUR;1.497,50;0,83;12;1;05/12/2026 14:30:10;Aprovado;Ana;ana@x.pt;ig_rita;6,21;0,98",
     ].join("\n");
     const { vendas, erros } = lerHotmartCsv(csv);
     expect(erros).toEqual([]);

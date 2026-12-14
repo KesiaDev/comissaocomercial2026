@@ -136,13 +136,14 @@ describe("regras de comissão", () => {
           venda({ origem_checkout: "gisele" }),
           venda({ origem_checkout: "gisele", produto: "Renovação" }),
           venda({ origem_checkout: "kesia" }),
+          venda({ origem_checkout: "rita", moeda: "EUR", preco_produto: 200, taxa_cambio_recebido: 6.5 }),
         ],
         wise: [wise({ valor_eur: 100 })],
       }),
       "kesia",
     );
     expect(f.fixo).toBe(3100);
-    expect(f.gestao).toBe(15.35); // (1000 × 0,935 + 100 × 6) × 1%
+    expect(f.gestao).toBe(28); // (1000 + 200 € × 6 + 100 € × 6) × 1%: valor cheio, euros pela cotação do mês
   });
 
   it("acertos manuais somam ao que a empresa paga", () => {
