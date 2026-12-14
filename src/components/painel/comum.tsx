@@ -2,7 +2,7 @@ import { queryOptions, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
-import { NOME_VENDEDOR, VENDEDORES, type Vendedor } from "@/lib/comissoes";
+import { NOME_VENDEDOR, VENDEDORES_ATIVOS, ehVendedor, ehVendedorAtivo, type Vendedor } from "@/lib/comissoes";
 import { getFecho } from "@/lib/fecho.functions";
 
 export const fechoOptions = (mes: string) =>
@@ -61,10 +61,12 @@ export function EscolherVendedor({
   rotulo: string;
   id?: string;
 }) {
+  const opcoes: readonly Vendedor[] =
+    ehVendedor(valor) && !ehVendedorAtivo(valor) ? [...VENDEDORES_ATIVOS, valor] : VENDEDORES_ATIVOS;
   return (
     <select id={id} aria-label={rotulo} className="campo" value={valor} onChange={(e) => onChange(e.target.value)}>
       {vazio !== undefined && <option value="">{vazio}</option>}
-      {VENDEDORES.map((v) => (
+      {opcoes.map((v) => (
         <option key={v} value={v}>
           {NOME_VENDEDOR[v]}
         </option>

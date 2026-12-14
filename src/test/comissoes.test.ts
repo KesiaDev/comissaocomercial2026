@@ -154,6 +154,13 @@ describe("regras de comissão", () => {
     const f = fecho(mes({ vendas: [venda({ origem_checkout: "rita", status: "Reembolsado" })] }), "rita");
     expect(f.total).toBe(0);
   });
+
+  it("Pamela (ex-vendedora): fica fora dos meses sem movimento, mas mantém o histórico quando tem venda", () => {
+    const vazio = calcularMes(mes({ mes: "2026-12" }));
+    expect(vazio.fechos.map((f) => f.vendedor)).not.toContain("pamela");
+    const comVenda = calcularMes(mes({ mes: "2026-11", vendas: [venda({ origem_checkout: "pamela" })] }));
+    expect(comVenda.fechos.find((f) => f.vendedor === "pamela")?.nVendas).toBe(1);
+  });
 });
 
 describe("bónus de meta", () => {

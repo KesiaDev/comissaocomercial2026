@@ -1,6 +1,7 @@
 // Regras de comissão da LL Mídia. Módulo puro: usado no servidor e nos testes.
 
 export const VENDEDORES = ["gisele", "pamela", "rita", "joao", "kesia"] as const;
+export const VENDEDORES_ATIVOS = ["gisele", "rita", "joao", "kesia"] as const;
 export type Vendedor = (typeof VENDEDORES)[number];
 export type Moeda = "EUR" | "BRL";
 export type Roda = "X" | "Y";
@@ -94,6 +95,10 @@ export function normalizar(s: string | null | undefined): string {
 
 export function ehVendedor(s: string | null | undefined): s is Vendedor {
   return (VENDEDORES as readonly string[]).includes(s ?? "");
+}
+
+export function ehVendedorAtivo(v: Vendedor): boolean {
+  return (VENDEDORES_ATIVOS as readonly string[]).includes(v);
 }
 
 export function categoriaDoProduto(produto: string | null | undefined): Categoria {
@@ -558,7 +563,14 @@ export function calcularMes(e: EntradaMes): ResultadoMes {
       aPagar: 0,
       total: 0,
     });
-  });
+  }).filter(
+    (f) =>
+      ehVendedorAtivo(f.vendedor) ||
+      f.nVendas > 0 ||
+      f.acertos !== 0 ||
+      f.girosFeitos.X + f.girosFeitos.Y > 0 ||
+      f.descontoSplit !== 0,
+  );
 
   if (precisaCotacao && !cotacao) {
     pendencias.unshift({ tipo: "cotacao", ref: e.mes, texto: "Falta a cotação do euro deste mês" });
