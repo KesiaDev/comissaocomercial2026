@@ -214,6 +214,7 @@ describe("roleta", () => {
           eur("Accelerator", 200),
           eur("Mentoria", 1000),
           eur("Taxa Inicial", 500),
+          eur("Programa Accelerator - Taxa Inicial", 300),
           eur("Renovação", 2000),
           eur("Mentoria", 3000, { recorrencia: 3 }),
         ],

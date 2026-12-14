@@ -104,8 +104,9 @@ export function ehVendedorAtivo(v: Vendedor): boolean {
 export function categoriaDoProduto(produto: string | null | undefined): Categoria {
   const p = normalizar(produto);
   if (p.includes("renova")) return "renovacao";
-  if (p.includes("accelerator") || /\bacc\b/.test(p)) return "accelerator";
+  // "Programa Accelerator - Taxa Inicial" é Taxa Inicial: tem de ser visto antes de Accelerator.
   if (p.includes("taxa")) return "taxa";
+  if (p.includes("accelerator") || /\bacc\b/.test(p)) return "accelerator";
   if (/master\s*(and|&|e)\s*scale/.test(p)) return "mas";
   if (p.includes("mentoria")) return "mentoria";
   if (p.includes("redes sociais") || /\bfg?rs\b/.test(p)) return "frs";
