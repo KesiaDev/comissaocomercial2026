@@ -14,3 +14,5 @@
 - [x] Importação Hotmart passa a ler a coluna "Taxa de Câmbio Real" (antes lia a "Taxa de Câmbio" simples)
 - [ ] Késia reimportar o CSV de novembro para corrigir o câmbio das vendas sem comissão (só afeta o valor em reais mostrado, não os totais)
 - [ ] Késia decidir o Wise da Sónia Maria dos Reis (Traffic Master, €966,66, 27/11): vendedor ou sem comissão
+- [x] Avisos por venda na aba "Vendas Hotmart" (histórico, por tratar / tratado) e perfis Marketing e Financeiro
+- [x] Acessos criados: andressa (Marketing) e aline (Financeiro)

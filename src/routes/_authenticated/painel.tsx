@@ -1,4 +1,4 @@
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, LogOut } from "lucide-react";
 
@@ -12,7 +12,7 @@ import { AdminUtilizadores } from "@/components/painel/AdminUtilizadores";
 import { AdminVendas } from "@/components/painel/AdminVendas";
 import { AdminWise } from "@/components/painel/AdminWise";
 import { VendedorPainel } from "@/components/painel/VendedorPainel";
-import { ChipEstado, fechoOptions } from "@/components/painel/comum";
+import { avisosOptions, ChipEstado, fechoOptions } from "@/components/painel/comum";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { MES_VALIDO, mesAtual, NOME_ESTADO, nomeMes, somarMes } from "@/lib/formato";
@@ -82,8 +82,12 @@ function Painel() {
   const { data } = useSuspenseQuery(fechoOptions(mes));
   const { papel, dados, meuVendedor } = data;
   const staff = papel === "admin" || papel === "aprovador";
-  const abas = [...ABAS, ...(staff && meuVendedor ? ([["meu", "O meu fecho"]] as const) : [])];
-  const aba = abas.find(([id]) => id === search.aba)?.[0] ?? "resumo";
+  const abas = staff
+    ? [...ABAS, ...(meuVendedor ? ([["meu", "O meu fecho"]] as const) : [])]
+    : ABAS.filter(([id]) => (papel === "marketing" && id === "vendas") || (papel === "financeiro" && id === "pagamentos"));
+  const aba = abas.find(([id]) => id === search.aba)?.[0] ?? abas[0]?.[0];
+  const avisos = useQuery({ ...avisosOptions(mes), enabled: staff || papel === "marketing" });
+  const avisosAbertos = new Set(avisos.data?.filter((a) => !a.resolvido).map((a) => a.transacao)).size;
 
   async function sair() {
     await queryClient.cancelQueries();
@@ -116,7 +120,7 @@ function Painel() {
             </Button>
           </div>
         </div>
-        {staff && (
+        {abas.length > 0 && (
           <nav aria-label="Secções" className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 pb-2 sm:px-6">
             {abas.map(([id, nome]) => (
               <Link
@@ -129,6 +133,9 @@ function Painel() {
                 {nome}
                 {id === "pendencias" && dados && dados.pendencias.length > 0 && (
                   <span className="ml-1.5 rounded-full bg-coral px-1.5 text-xs text-foreground">{dados.pendencias.length}</span>
+                )}
+                {id === "vendas" && avisosAbertos > 0 && (
+                  <span className="ml-1.5 rounded-full bg-sun px-1.5 text-xs text-sun-foreground">{avisosAbertos}</span>
                 )}
               </Link>
             ))}
@@ -144,6 +151,10 @@ function Painel() {
               A tua conta existe, mas ainda não tem um perfil atribuído. Pede à Késia para te dar acesso.
             </p>
           </div>
+        ) : papel === "marketing" ? (
+          <AdminVendas dados={dados} mes={mes} podeEditar={false} />
+        ) : papel === "financeiro" ? (
+          <AdminPagamentos dados={dados} mes={mes} />
         ) : !staff ? (
           meuVendedor ? (
             <VendedorPainel dados={dados} vendedor={meuVendedor} mes={mes} />
@@ -154,7 +165,7 @@ function Painel() {
           <>
             <h1 className="sr-only">Painel de comissões</h1>
             {aba === "resumo" && <AdminResumo key={mes} dados={dados} mes={mes} />}
-            {aba === "vendas" && <AdminVendas dados={dados} mes={mes} />}
+            {aba === "vendas" && <AdminVendas dados={dados} mes={mes} podeEditar />}
             {aba === "wise" && <AdminWise key={mes} dados={dados} mes={mes} />}
             {aba === "pendencias" && <AdminPendencias dados={dados} mes={mes} />}
             {aba === "observacoes" && <AdminObsAcertos mes={mes} />}

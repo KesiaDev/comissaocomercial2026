@@ -8,6 +8,17 @@ import { getFecho } from "@/lib/fecho.functions";
 export const fechoOptions = (mes: string) =>
   queryOptions({ queryKey: ["fecho", mes], queryFn: () => getFecho({ data: { mes } }) });
 
+/** Avisos deixados nas vendas do mês (marketing e equipa de gestão). */
+export const avisosOptions = (mes: string) =>
+  queryOptions({
+    queryKey: ["mes", mes, "avisos"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("avisos_venda").select("*").eq("mes", mes).order("created_at").limit(2000);
+      if (error) throw new Error(error.message);
+      return data;
+    },
+  });
+
 export type Resposta = Awaited<ReturnType<typeof getFecho>>;
 export type Dados = NonNullable<Resposta["dados"]>;
 

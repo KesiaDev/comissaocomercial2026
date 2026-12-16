@@ -3,14 +3,15 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-import { FATIAS, VENDEDORES, ehVendedor, totalizar, type Roda, type Vendedor } from "./comissoes";
+import { FATIAS, VENDEDORES, ehVendedor, type Roda, type Vendedor } from "./comissoes";
 import { carregarMes, criarConta, gravarGiro, mudarSenha } from "./fecho.server";
 import { MES_VALIDO } from "./formato";
 import { emailDoLogin, loginDoEmail } from "./login";
+import { dadosDoPapel, papelPrincipal } from "./visao";
 
 const entradaMes = z.object({ mes: z.string().regex(MES_VALIDO) });
 
-export type Papel = "admin" | "aprovador" | "vendedor";
+export type { Papel } from "./visao";
 
 export const getFecho = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -20,40 +21,11 @@ export const getFecho = createServerFn({ method: "GET" })
       context.supabase.from("user_roles").select("role").eq("user_id", context.userId),
       context.supabase.from("profiles").select("nome, email, vendedor").eq("id", context.userId).maybeSingle(),
     ]);
-    const lista = (roles.data ?? []).map((r) => r.role);
-    const papel: Papel | null = lista.includes("aprovador")
-      ? "aprovador"
-      : lista.includes("admin")
-        ? "admin"
-        : lista.includes("vendedor")
-          ? "vendedor"
-          : null;
+    const papel = papelPrincipal((roles.data ?? []).map((r) => r.role));
     const meuVendedor: Vendedor | null = ehVendedor(perfil.data?.vendedor) ? perfil.data.vendedor : null;
     const nome = perfil.data?.nome || loginDoEmail(perfil.data?.email ?? "");
     if (!papel) return { papel, nome, meuVendedor, dados: null };
-
-    const { info, giros, resultado } = await carregarMes(data.mes);
-    if (papel !== "vendedor") {
-      return { papel, nome, meuVendedor, dados: { mes: info, giros, ...resultado } };
-    }
-    // Vendedor: só o seu fecho, sem gestão, sem dados dos outros nem contactos dos clientes.
-    return {
-      papel,
-      nome,
-      meuVendedor,
-      dados: {
-        mes: info,
-        giros: giros.filter((g) => g.vendedor === meuVendedor),
-        fechos: resultado.fechos
-          .filter((f) => f.vendedor === meuVendedor)
-          .map((f) => totalizar({ ...f, gestao: 0, fixo: 0 })),
-        linhas: resultado.linhas
-          .filter((l) => l.vendedor === meuVendedor && l.situacao !== "fora")
-          .map((l) => ({ ...l, email: "", descontoSplit: 0, correcao: null })),
-        linhasWise: resultado.linhasWise.filter((l) => l.vendedor === meuVendedor),
-        pendencias: [],
-      },
-    };
+    return { papel, nome, meuVendedor, dados: dadosDoPapel(papel, meuVendedor, await carregarMes(data.mes)) };
   });
 
 export const girarRoleta = createServerFn({ method: "POST" })
@@ -96,7 +68,7 @@ export const criarAcesso = createServerFn({ method: "POST" })
         login: z.string().trim().min(2).max(60),
         senha: senhaValida,
         nome: z.string().trim().max(100),
-        perfil: z.enum(["vendedor", "admin", "aprovador"]),
+        perfil: z.enum(["vendedor", "admin", "aprovador", "marketing", "financeiro"]),
         vendedor: z.enum(VENDEDORES).nullable(),
       })
       .parse(d),

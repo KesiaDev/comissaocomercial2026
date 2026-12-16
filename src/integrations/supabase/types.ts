@@ -42,6 +42,40 @@ export type Database = {
         }
         Relationships: []
       }
+      avisos_venda: {
+        Row: {
+          autor: string | null
+          autor_nome: string
+          created_at: string
+          id: string
+          mes: string
+          resolvido: boolean
+          texto: string
+          transacao: string
+        }
+        ComputedFields: never
+        Insert: {
+          autor?: string | null
+          autor_nome?: string
+          created_at?: string
+          id?: string
+          mes: string
+          resolvido?: boolean
+          texto: string
+          transacao: string
+        }
+        Update: {
+          autor?: string | null
+          autor_nome?: string
+          created_at?: string
+          id?: string
+          mes?: string
+          resolvido?: boolean
+          texto?: string
+          transacao?: string
+        }
+        Relationships: []
+      }
       conversa: {
         Row: {
           autor: string | null
@@ -444,9 +478,10 @@ export type Database = {
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       meu_vendedor: { Args: Record<PropertyKey, never>; Returns: string }
+      pode_avisar: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      app_role: "vendedor" | "admin" | "aprovador"
+      app_role: "vendedor" | "admin" | "aprovador" | "marketing" | "financeiro"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -574,7 +609,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["vendedor", "admin", "aprovador"],
+      app_role: ["vendedor", "admin", "aprovador", "marketing", "financeiro"],
     },
   },
 } as const

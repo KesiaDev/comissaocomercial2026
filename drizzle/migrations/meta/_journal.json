@@ -15,6 +15,20 @@
       "when": 1797265459282,
       "tag": "0001_wise_sync_origem",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797430886489,
+      "tag": "0002_perfis_marketing_financeiro",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797430909873,
+      "tag": "0003_avisos_venda",
+      "breakpoints": true
     }
   ]
 }

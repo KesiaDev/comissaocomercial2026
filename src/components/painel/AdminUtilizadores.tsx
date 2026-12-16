@@ -13,7 +13,7 @@ import { loginDoEmail } from "@/lib/login";
 
 import { EscolherVendedor, gravar } from "./comum";
 
-const NOME_PERFIL: Record<Papel, string> = { vendedor: "Vendedor", admin: "Admin", aprovador: "Aprovador" };
+const NOME_PERFIL: Record<Papel, string> = { vendedor: "Vendedor", admin: "Admin", aprovador: "Aprovador", marketing: "Marketing (vê vendas, avisa)", financeiro: "Financeiro (vê pagamentos)" };
 const PERFIS = Object.keys(NOME_PERFIL) as Papel[];
 
 export function AdminUtilizadores({ podeGerir }: { podeGerir: boolean }) {
@@ -81,7 +81,10 @@ export function AdminUtilizadores({ podeGerir }: { podeGerir: boolean }) {
           <div><Label htmlFor="u-senha">Senha (mín. 8)</Label><Input id="u-senha" required minLength={8} value={f.senha} onChange={(e) => setF({ ...f, senha: e.target.value })} /></div>
           <div>
             <Label htmlFor="u-perfil">Perfil</Label>
-            <select id="u-perfil" className="campo" value={f.perfil} onChange={(e) => setF({ ...f, perfil: e.target.value as Papel })}>
+            <select id="u-perfil" className="campo" value={f.perfil} onChange={(e) => {
+              const perfil = e.target.value as Papel;
+              setF({ ...f, perfil, vendedor: perfil === "marketing" || perfil === "financeiro" ? "" : f.vendedor });
+            }}>
               {PERFIS.map((p) => <option key={p} value={p}>{NOME_PERFIL[p]}</option>)}
             </select>
           </div>
