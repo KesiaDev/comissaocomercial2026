@@ -22,12 +22,14 @@ export const avisosOptions = (mes: string) =>
 export type Resposta = Awaited<ReturnType<typeof getFecho>>;
 export type Dados = NonNullable<Resposta["dados"]>;
 
-/** Recarrega tudo o que depende do mês (fecho e listas dos separadores). */
+/** Recarrega tudo o que depende do mês (fecho e listas dos separadores); aceita outros meses quando a mudança não foi no que está aberto. */
 export function useRecarregar(mes: string) {
   const qc = useQueryClient();
-  return () => {
-    void qc.invalidateQueries({ queryKey: ["fecho", mes] });
-    void qc.invalidateQueries({ queryKey: ["mes", mes] });
+  return (meses: string[] = [mes]) => {
+    for (const m of meses) {
+      void qc.invalidateQueries({ queryKey: ["fecho", m] });
+      void qc.invalidateQueries({ queryKey: ["mes", m] });
+    }
   };
 }
 

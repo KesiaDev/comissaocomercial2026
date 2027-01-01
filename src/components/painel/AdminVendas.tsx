@@ -24,7 +24,7 @@ const NOME_SITUACAO: Record<Situacao, string> = {
   fora: "Fora do fecho",
 };
 
-export function AdminVendas({ dados, mes, podeEditar }: { dados: Dados; mes: string; podeEditar: boolean }) {
+export function AdminVendas({ dados, mes, podeEditar, abrirMes }: { dados: Dados; mes: string; podeEditar: boolean; abrirMes?: (mes: string) => void }) {
   const recarregar = useRecarregar(mes);
   const ficheiro = useRef<HTMLInputElement>(null);
   const [busca, setBusca] = useState("");
@@ -47,10 +47,15 @@ export function AdminVendas({ dados, mes, podeEditar }: { dados: Dados; mes: str
       const ok = await gravar(supabase.from("vendas").upsert(vendas.slice(i, i + 500)));
       if (!ok) return;
     }
-    const meses = [...new Set(vendas.map((v) => v.mes))].sort().map(nomeMes).join(", ");
-    toast.success(`${vendas.length} vendas importadas (${meses}).`);
+    const meses = [...new Set(vendas.map((v) => v.mes))].sort();
+    toast.success(`${vendas.length} vendas importadas (${meses.map(nomeMes).join(", ")}).`);
     if (erros.length) toast.warning(`${erros.length} linhas ficaram de fora. Primeira: ${erros[0]}`);
-    recarregar();
+    recarregar(meses);
+    setBusca("");
+    setFiltro("");
+    // O ficheiro é muitas vezes do mês anterior: abre esse mês, senão parece que nada entrou.
+    const ultimo = meses.at(-1);
+    if (ultimo && !meses.includes(mes)) abrirMes?.(ultimo);
   }
 
   const b = normalizar(busca);

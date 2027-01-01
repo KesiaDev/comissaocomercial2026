@@ -16,3 +16,6 @@
 - [ ] Késia decidir o Wise da Sónia Maria dos Reis (Traffic Master, €966,66, 27/11): vendedor ou sem comissão
 - [x] Avisos por venda na aba "Vendas Hotmart" (histórico, por tratar / tratado) e perfis Marketing e Financeiro
 - [x] Acessos criados: andressa (Marketing) e aline (Financeiro)
+- [x] Importar Hotmart abre sozinho o mês do ficheiro (antes ficava no mês atual e parecia vazio)
+- [x] Dezembro/2026: 248 vendas importadas, cotação 6,0522 (BCE 31/12), split da Patrícia Isabel Mendes (parcela 2) descontado à Gisele
+- [ ] Dezembro/2026, espera pela Késia: vendas sem vendedor, 2 Taxas Iniciais da Gisele por cookie (live.zoom), parcelas da Celina e da Georgina, 2 splits (Andreia Carreto, Alcionio Silva), 38 Wise sem vendedor, split da Laura Freitas

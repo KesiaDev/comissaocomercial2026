@@ -165,7 +165,7 @@ function Painel() {
           <>
             <h1 className="sr-only">Painel de comissões</h1>
             {aba === "resumo" && <AdminResumo key={mes} dados={dados} mes={mes} />}
-            {aba === "vendas" && <AdminVendas dados={dados} mes={mes} podeEditar />}
+            {aba === "vendas" && <AdminVendas dados={dados} mes={mes} podeEditar abrirMes={(m) => void navigate({ to: ".", search: (p) => ({ ...p, mes: m }) })} />}
             {aba === "wise" && <AdminWise key={mes} dados={dados} mes={mes} />}
             {aba === "pendencias" && <AdminPendencias dados={dados} mes={mes} />}
             {aba === "observacoes" && <AdminObsAcertos mes={mes} />}
