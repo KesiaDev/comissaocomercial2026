@@ -248,12 +248,99 @@ export type Database = {
         }
         Relationships: []
       }
+      hotmart_estornos: {
+        Row: {
+          created_at: string
+          estado: string
+          id: string
+          mes: string
+          mes_original: string
+          resolvido: boolean
+          transacao: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          estado: string
+          id?: string
+          mes: string
+          mes_original: string
+          resolvido?: boolean
+          transacao: string
+        }
+        Update: {
+          created_at?: string
+          estado?: string
+          id?: string
+          mes?: string
+          mes_original?: string
+          resolvido?: boolean
+          transacao?: string
+        }
+        Relationships: []
+      }
+      hotmart_registos: {
+        Row: {
+          created_at: string
+          detalhe: string
+          evento: string
+          evento_id: string | null
+          id: string
+          resultado: string
+          transacao: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detalhe?: string
+          evento: string
+          evento_id?: string | null
+          id?: string
+          resultado: string
+          transacao?: string | null
+        }
+        Update: {
+          created_at?: string
+          detalhe?: string
+          evento?: string
+          evento_id?: string | null
+          id?: string
+          resultado?: string
+          transacao?: string | null
+        }
+        Relationships: []
+      }
+      hotmart_sync: {
+        Row: {
+          indice_estado: number
+          mes: string
+          pagina: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          indice_estado?: number
+          mes: string
+          pagina?: string | null
+          updated_at?: string
+        }
+        Update: {
+          indice_estado?: number
+          mes?: string
+          pagina?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       meses: {
         Row: {
           cotacao_eur: number | null
           created_at: string
           estado: string
+          hotmart_quantidade: number
+          hotmart_sincronizado_em: string | null
           id: string
+          publicado_em: string | null
           roleta_fora: boolean
           updated_at: string
           wise_sincronizado_em: string | null
@@ -263,7 +350,10 @@ export type Database = {
           cotacao_eur?: number | null
           created_at?: string
           estado?: string
+          hotmart_quantidade?: number
+          hotmart_sincronizado_em?: string | null
           id: string
+          publicado_em?: string | null
           roleta_fora?: boolean
           updated_at?: string
           wise_sincronizado_em?: string | null
@@ -272,7 +362,10 @@ export type Database = {
           cotacao_eur?: number | null
           created_at?: string
           estado?: string
+          hotmart_quantidade?: number
+          hotmart_sincronizado_em?: string | null
           id?: string
+          publicado_em?: string | null
           roleta_fora?: boolean
           updated_at?: string
           wise_sincronizado_em?: string | null
@@ -360,8 +453,10 @@ export type Database = {
       vendas: {
         Row: {
           afiliado: string
+          dados_csv: boolean
           data_venda: string
           email: string
+          hotmart_evento_em: string | null
           mes: string
           moeda: string
           nome: string
@@ -379,8 +474,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           afiliado?: string
+          dados_csv?: boolean
           data_venda: string
           email?: string
+          hotmart_evento_em?: string | null
           mes: string
           moeda?: string
           nome?: string
@@ -397,8 +494,10 @@ export type Database = {
         }
         Update: {
           afiliado?: string
+          dados_csv?: boolean
           data_venda?: string
           email?: string
+          hotmart_evento_em?: string | null
           mes?: string
           moeda?: string
           nome?: string
@@ -479,6 +578,14 @@ export type Database = {
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       meu_vendedor: { Args: Record<PropertyKey, never>; Returns: string }
       pode_avisar: { Args: { _user_id: string }; Returns: boolean }
+      receber_lote_hotmart: {
+        Args: { p_evento_em: string; p_vendas: Json }
+        Returns: number
+      }
+      receber_venda_hotmart: {
+        Args: { p_evento_em: string; p_evento_id?: string; p_venda: Json }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "vendedor" | "admin" | "aprovador" | "marketing" | "financeiro"

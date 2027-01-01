@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { nomeMes } from "@/lib/formato";
 
 import { EscolherVendedor, gravar, useRecarregar, type Dados } from "./comum";
 
@@ -14,11 +15,20 @@ export function AdminPendencias({ dados, mes }: { dados: Dados; mes: string }) {
     if (ok) recarregar();
   };
 
-  if (dados.pendencias.length === 0) {
+  if (dados.pendencias.length + dados.alertasEstorno.length === 0) {
     return <p className="cartao text-sm text-muted-foreground">Sem pendências nas vendas deste mês. 🎉</p>;
   }
   return (
     <ul className="space-y-3">
+      {dados.alertasEstorno.map((p) => (
+        <li key={p.id} className="cartao space-y-3 border-destructive">
+          <p className="text-sm"><strong>Estorno de mês aprovado:</strong> {p.transacao} · {p.estado} · {nomeMes(p.mes_original)}.</p>
+          <p className="text-sm text-muted-foreground">Confirma quem recebeu esta comissão e lança o desconto em Observações e acertos deste mês. Este aviso não desconta automaticamente.</p>
+          <Button size="sm" variant="outline" onClick={async () => {
+            if (await gravar(supabase.from("hotmart_estornos").update({ resolvido: true }).eq("id", p.id), "Estorno marcado como tratado.")) recarregar();
+          }}>Já tratei o acerto</Button>
+        </li>
+      ))}
       {dados.pendencias.map((p) => (
         <li key={`${p.tipo}-${p.ref}`} className="cartao grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <p className="min-w-0 text-sm">{p.texto}</p>

@@ -12,11 +12,11 @@ export function papelPrincipal(roles: readonly string[]): Papel | null {
 export function dadosDoPapel<I, G extends { vendedor: string }>(
   papel: Papel,
   meuVendedor: Vendedor | null,
-  m: { info: I; giros: G[]; resultado: ResultadoMes },
+  m: { info: I; giros: G[]; resultado: ResultadoMes; alertasEstorno?: { id: string; transacao: string; mes_original: string; estado: string }[] },
 ) {
   const { info, giros, resultado } = m;
-  if (papel === "admin" || papel === "aprovador") return { mes: info, giros, ...resultado };
-  const vazio = { mes: info, giros: [] as G[], fechos: [], linhas: [], linhasWise: [], pendencias: [] } satisfies ResultadoMes & { mes: I; giros: G[] };
+  if (papel === "admin" || papel === "aprovador") return { mes: info, giros, ...resultado, alertasEstorno: m.alertasEstorno ?? [] };
+  const vazio = { mes: info, giros: [] as G[], fechos: [], linhas: [], linhasWise: [], pendencias: [], alertasEstorno: [] as { id: string; transacao: string; mes_original: string; estado: string }[] };
   // Financeiro: só os totais a pagar por vendedor.
   if (papel === "financeiro") return { ...vazio, fechos: resultado.fechos };
   // Marketing: as vendas de todos, sem comissões, percentagens, splits nem contactos.

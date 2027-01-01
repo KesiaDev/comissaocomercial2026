@@ -1,10 +1,22 @@
 import { Button } from "@/components/ui/button";
 import { NOME_VENDEDOR } from "@/lib/comissoes";
 import { dinheiro, NOME_ESTADO, nomeMes } from "@/lib/formato";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { podePublicar, valorFinal } from "@/lib/publicacao";
 
-import { ChipEstado, ChipVendedor, type Dados } from "./comum";
+import { ChipEstado, ChipVendedor, gravar, useRecarregar, type Dados } from "./comum";
 
-export function AdminPagamentos({ dados, mes }: { dados: Dados; mes: string }) {
+export function AdminPagamentos({ dados, mes, staff = false }: { dados: Dados; mes: string; staff?: boolean }) {
+  const recarregar = useRecarregar(mes);
+  const [aPublicar, setAPublicar] = useState(false);
+  const final = valorFinal(dados.mes);
+  async function publicar() {
+    setAPublicar(true);
+    try {
+      if (await gravar(supabase.from("meses").update({ publicado_em: new Date().toISOString() }).eq("id", mes).eq("estado", "aprovado"), "Pagamentos publicados para a equipa.")) recarregar();
+    } finally { setAPublicar(false); }
+  }
   const colunas = [
     ["Hotmart", "comissaoHotmart"],
     ["Wise", "comissaoWise"],
@@ -43,11 +55,14 @@ export function AdminPagamentos({ dados, mes }: { dados: Dados; mes: string }) {
           <h3 className="text-lg font-bold">Pagamentos de {nomeMes(mes)}</h3>
           <ChipEstado estado={dados.mes.estado} nome={NOME_ESTADO[dados.mes.estado] ?? dados.mes.estado} />
         </div>
-        <Button onClick={exportar}>Exportar para folha de cálculo</Button>
+        <div className="flex flex-wrap gap-2">
+          {staff && <Button disabled={aPublicar || !podePublicar(dados.mes, staff, dados.alertasEstorno.length)} onClick={publicar}>{aPublicar ? "A publicar…" : "Publicar para a equipa"}</Button>}
+          <Button variant="outline" onClick={exportar}>Exportar para folha de cálculo</Button>
+        </div>
       </div>
-      {dados.mes.estado !== "aprovado" && (
-        <p className="rounded-2xl bg-sun p-3 text-sm text-sun-foreground">Valores provisórios: o mês ainda não foi aprovado.</p>
-      )}
+      <p className={`rounded-2xl p-3 text-sm ${final ? "bg-success/20" : "bg-sun text-sun-foreground"}`}>
+        {final ? `Valor final · publicado em ${new Date(dados.mes.publicado_em!).toLocaleString("pt-PT")}.` : dados.mes.estado === "aprovado" ? "Mês aprovado. Valores provisórios até a equipa publicar os pagamentos." : "Valores provisórios: o mês ainda não foi aprovado."}
+      </p>
       <div className="cartao overflow-x-auto p-0">
         <table className="w-full min-w-[1040px] text-sm">
           <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">

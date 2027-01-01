@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 
 import { supabase } from "@/integrations/supabase/client";
 import { META_MES, META_SEMANA, NOME_VENDEDOR, type Fecho, type Vendedor } from "@/lib/comissoes";
 import { dataCurta, dinheiro, nomeMes, percent } from "@/lib/formato";
+import { valorFinal } from "@/lib/publicacao";
 
 import { Roleta } from "./Roleta";
 import { useRecarregar, type Dados } from "./comum";
@@ -85,6 +87,7 @@ export function VendedorPainel({ dados, vendedor, mes }: { dados: Dados; vendedo
   if (!fecho) return null;
 
   const aprovado = dados.mes.estado === "aprovado";
+  const final = valorFinal(dados.mes);
   const porFazer = { X: fecho.girosGanhos.X - fecho.girosFeitos.X, Y: fecho.girosGanhos.Y - fecho.girosFeitos.Y };
   const linhas = dados.linhas.filter((l) => l.vendedor === vendedor && l.situacao !== "fora");
   const wise = dados.linhasWise.filter((l) => l.vendedor === vendedor);
@@ -92,13 +95,14 @@ export function VendedorPainel({ dados, vendedor, mes }: { dados: Dados; vendedo
 
   return (
     <div className="space-y-6">
+      <Link to="/comissao" className="inline-block rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground">Como funciona a minha comissão</Link>
       <section className="bg-hero entrar rounded-3xl p-7 text-primary-foreground shadow-pop sm:p-9">
         <p className="text-sm font-medium opacity-90">
-          {NOME_VENDEDOR[vendedor]}, em {nomeMes(mes)} {aprovado ? "vais receber" : "tens até agora"}
+          {NOME_VENDEDOR[vendedor]}, em {nomeMes(mes)} {final ? "vais receber" : "tens até agora"}
         </p>
         <p className="mt-2 font-display text-5xl font-extrabold tabular-nums sm:text-6xl">{dinheiro(contagem, m)}</p>
         <p className="mt-3 text-sm opacity-90">
-          {aprovado ? "Mês aprovado: este é o valor final a pagar pela empresa." : "Valor provisório: muda com cada venda até o mês ser aprovado."}
+          {final ? "Valor final: pagamentos publicados para a equipa." : aprovado ? "Valor provisório: mês aprovado, a aguardar publicação dos pagamentos." : "Valor provisório: muda com cada venda até à aprovação e publicação dos pagamentos."}
         </p>
       </section>
 

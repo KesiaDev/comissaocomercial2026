@@ -13,6 +13,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { NOME_VENDEDOR, normalizar, type LinhaVenda, type Situacao } from "@/lib/comissoes";
 import { dataCurta, dinheiro, nomeMes, percent } from "@/lib/formato";
 import { lerHotmartCsv } from "@/lib/importar-hotmart";
+import { HotmartLigacao } from "./HotmartLigacao";
 
 import { avisosOptions, ChipVendedor, EscolherVendedor, gravar, useRecarregar, type Dados } from "./comum";
 
@@ -44,7 +45,7 @@ export function AdminVendas({ dados, mes, podeEditar, abrirMes }: { dados: Dados
     const { vendas, erros } = lerHotmartCsv(await f.text());
     if (vendas.length === 0) return void toast.error(erros[0] ?? "O ficheiro não tem vendas.");
     for (let i = 0; i < vendas.length; i += 500) {
-      const ok = await gravar(supabase.from("vendas").upsert(vendas.slice(i, i + 500)));
+      const ok = await gravar(supabase.from("vendas").upsert(vendas.slice(i, i + 500).map((v) => ({ ...v, dados_csv: true }))));
       if (!ok) return;
     }
     const meses = [...new Set(vendas.map((v) => v.mes))].sort();
@@ -67,6 +68,7 @@ export function AdminVendas({ dados, mes, podeEditar, abrirMes }: { dados: Dados
 
   return (
     <div className="space-y-4">
+      {podeEditar && <HotmartLigacao dados={dados} mes={mes} />}
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-48 flex-1">
           <Label htmlFor="busca">Procurar</Label>

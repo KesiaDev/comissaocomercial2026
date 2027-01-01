@@ -14,7 +14,11 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedComissaoRouteImport } from './routes/_authenticated/comissao'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
+import { Route as ApiPublicHotmartWebhookRouteImport } from './routes/api/public/hotmart/webhook'
+import { Route as ApiPublicJobsCotacaoMensalRouteImport } from './routes/api/public/jobs/cotacao-mensal'
+import { Route as ApiPublicJobsSyncHotmartRouteImport } from './routes/api/public/jobs/sync-hotmart'
 import { Route as ApiPublicJobsSyncWiseRouteImport } from './routes/api/public/jobs/sync-wise'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,11 +45,33 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedComissaoRoute = AuthenticatedComissaoRouteImport.update({
+  id: '/comissao',
+  path: '/comissao',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
   id: '/painel',
   path: '/painel',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicHotmartWebhookRoute = ApiPublicHotmartWebhookRouteImport.update({
+  id: '/api/public/hotmart/webhook',
+  path: '/api/public/hotmart/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicJobsCotacaoMensalRoute =
+  ApiPublicJobsCotacaoMensalRouteImport.update({
+    id: '/api/public/jobs/cotacao-mensal',
+    path: '/api/public/jobs/cotacao-mensal',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicJobsSyncHotmartRoute =
+  ApiPublicJobsSyncHotmartRouteImport.update({
+    id: '/api/public/jobs/sync-hotmart',
+    path: '/api/public/jobs/sync-hotmart',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicJobsSyncWiseRoute = ApiPublicJobsSyncWiseRouteImport.update({
   id: '/api/public/jobs/sync-wise',
   path: '/api/public/jobs/sync-wise',
@@ -57,7 +83,11 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/comissao': typeof AuthenticatedComissaoRoute
   '/painel': typeof AuthenticatedPainelRoute
+  '/api/public/hotmart/webhook': typeof ApiPublicHotmartWebhookRoute
+  '/api/public/jobs/cotacao-mensal': typeof ApiPublicJobsCotacaoMensalRoute
+  '/api/public/jobs/sync-hotmart': typeof ApiPublicJobsSyncHotmartRoute
   '/api/public/jobs/sync-wise': typeof ApiPublicJobsSyncWiseRoute
 }
 export interface FileRoutesByTo {
@@ -65,7 +95,11 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/comissao': typeof AuthenticatedComissaoRoute
   '/painel': typeof AuthenticatedPainelRoute
+  '/api/public/hotmart/webhook': typeof ApiPublicHotmartWebhookRoute
+  '/api/public/jobs/cotacao-mensal': typeof ApiPublicJobsCotacaoMensalRoute
+  '/api/public/jobs/sync-hotmart': typeof ApiPublicJobsSyncHotmartRoute
   '/api/public/jobs/sync-wise': typeof ApiPublicJobsSyncWiseRoute
 }
 export interface FileRoutesById {
@@ -75,7 +109,11 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/comissao': typeof AuthenticatedComissaoRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
+  '/api/public/hotmart/webhook': typeof ApiPublicHotmartWebhookRoute
+  '/api/public/jobs/cotacao-mensal': typeof ApiPublicJobsCotacaoMensalRoute
+  '/api/public/jobs/sync-hotmart': typeof ApiPublicJobsSyncHotmartRoute
   '/api/public/jobs/sync-wise': typeof ApiPublicJobsSyncWiseRoute
 }
 export interface FileRouteTypes {
@@ -85,7 +123,11 @@ export interface FileRouteTypes {
     | '/auth'
     | '/login'
     | '/reset-password'
+    | '/comissao'
     | '/painel'
+    | '/api/public/hotmart/webhook'
+    | '/api/public/jobs/cotacao-mensal'
+    | '/api/public/jobs/sync-hotmart'
     | '/api/public/jobs/sync-wise'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -93,7 +135,11 @@ export interface FileRouteTypes {
     | '/auth'
     | '/login'
     | '/reset-password'
+    | '/comissao'
     | '/painel'
+    | '/api/public/hotmart/webhook'
+    | '/api/public/jobs/cotacao-mensal'
+    | '/api/public/jobs/sync-hotmart'
     | '/api/public/jobs/sync-wise'
   id:
     | '__root__'
@@ -102,7 +148,11 @@ export interface FileRouteTypes {
     | '/auth'
     | '/login'
     | '/reset-password'
+    | '/_authenticated/comissao'
     | '/_authenticated/painel'
+    | '/api/public/hotmart/webhook'
+    | '/api/public/jobs/cotacao-mensal'
+    | '/api/public/jobs/sync-hotmart'
     | '/api/public/jobs/sync-wise'
   fileRoutesById: FileRoutesById
 }
@@ -112,6 +162,9 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicHotmartWebhookRoute: typeof ApiPublicHotmartWebhookRoute
+  ApiPublicJobsCotacaoMensalRoute: typeof ApiPublicJobsCotacaoMensalRoute
+  ApiPublicJobsSyncHotmartRoute: typeof ApiPublicJobsSyncHotmartRoute
   ApiPublicJobsSyncWiseRoute: typeof ApiPublicJobsSyncWiseRoute
 }
 
@@ -152,12 +205,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/comissao': {
+      id: '/_authenticated/comissao'
+      path: '/comissao'
+      fullPath: '/comissao'
+      preLoaderRoute: typeof AuthenticatedComissaoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/painel': {
       id: '/_authenticated/painel'
       path: '/painel'
       fullPath: '/painel'
       preLoaderRoute: typeof AuthenticatedPainelRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/hotmart/webhook': {
+      id: '/api/public/hotmart/webhook'
+      path: '/api/public/hotmart/webhook'
+      fullPath: '/api/public/hotmart/webhook'
+      preLoaderRoute: typeof ApiPublicHotmartWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/cotacao-mensal': {
+      id: '/api/public/jobs/cotacao-mensal'
+      path: '/api/public/jobs/cotacao-mensal'
+      fullPath: '/api/public/jobs/cotacao-mensal'
+      preLoaderRoute: typeof ApiPublicJobsCotacaoMensalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/sync-hotmart': {
+      id: '/api/public/jobs/sync-hotmart'
+      path: '/api/public/jobs/sync-hotmart'
+      fullPath: '/api/public/jobs/sync-hotmart'
+      preLoaderRoute: typeof ApiPublicJobsSyncHotmartRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/jobs/sync-wise': {
       id: '/api/public/jobs/sync-wise'
@@ -170,10 +251,12 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedComissaoRoute: typeof AuthenticatedComissaoRoute
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedComissaoRoute: AuthenticatedComissaoRoute,
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
 }
 
@@ -186,6 +269,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicHotmartWebhookRoute: ApiPublicHotmartWebhookRoute,
+  ApiPublicJobsCotacaoMensalRoute: ApiPublicJobsCotacaoMensalRoute,
+  ApiPublicJobsSyncHotmartRoute: ApiPublicJobsSyncHotmartRoute,
   ApiPublicJobsSyncWiseRoute: ApiPublicJobsSyncWiseRoute,
 }
 export const routeTree = rootRouteImport

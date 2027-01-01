@@ -28,7 +28,7 @@ export function AdminRevisao({ dados, mes, papel }: { dados: Dados; mes: string;
   const [tipo, setTipo] = useState("pendencia");
   const [texto, setTexto] = useState("");
   const temas = conversa.data?.filter((c) => !c.parent_id) ?? [];
-  const abertas = temas.filter((c) => c.tipo === "pendencia" && !c.resolvida).length;
+  const abertas = temas.filter((c) => c.tipo === "pendencia" && !c.resolvida).length + dados.alertasEstorno.length;
   const aprovador = papel === "aprovador";
 
   async function mudar(para: string, sucesso: string) {
@@ -70,6 +70,13 @@ export function AdminRevisao({ dados, mes, papel }: { dados: Dados; mes: string;
             {aprovador && estado === "aprovado" && (
               <Button variant="outline" onClick={() => mudar("em_revisao", "Mês reaberto.")}>Reabrir o mês</Button>
             )}
+          </div>
+          <div className="rounded-2xl bg-secondary p-3 text-sm">
+            <strong>Resumo para revisão:</strong> {dados.linhas.length} vendas Hotmart · {dados.linhasWise.length} recebimentos Wise · {dados.pendencias.length} pendências nas vendas · {dados.alertasEstorno.length} estornos por tratar.
+            <ul className="mt-2 space-y-1">
+              {dados.fechos.map((f) => <li key={f.vendedor}>{f.vendedor}: {f.aPagar.toLocaleString("pt-PT", { style: "currency", currency: f.moeda })} a pagar</li>)}
+            </ul>
+            {dados.pendencias.length > 0 && <p className="mt-2">Consulta Pendências para atribuir vendedores e confirmar splits antes de aprovar.</p>}
           </div>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" className="size-4 accent-primary" checked={dados.mes.roleta_fora} onChange={async (e) => {

@@ -62,3 +62,11 @@ describe("o que cada perfil vê", () => {
     expect(papelPrincipal([])).toBeNull();
   });
 });
+
+it("avisos de estornos são privados da equipa de gestão", () => {
+  const comEstorno = { ...mes, alertasEstorno: [{ id: "E1", transacao: "T2", mes_original: "2026-11", estado: "Reembolsado" }] };
+  expect(dadosDoPapel("admin", "gisele", comEstorno).alertasEstorno).toHaveLength(1);
+  expect(dadosDoPapel("vendedor", "gisele", comEstorno).alertasEstorno).toEqual([]);
+  expect(dadosDoPapel("marketing", null, comEstorno).alertasEstorno).toEqual([]);
+  expect(dadosDoPapel("financeiro", null, comEstorno).alertasEstorno).toEqual([]);
+});

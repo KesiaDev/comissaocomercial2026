@@ -1,0 +1,9 @@
+CREATE TABLE public.hotmart_sync (mes text PRIMARY KEY, indice_estado integer NOT NULL DEFAULT 0, pagina text, updated_at timestamptz NOT NULL DEFAULT now()); GRANT ALL ON public.hotmart_sync TO service_role; ALTER TABLE public.hotmart_sync ENABLE ROW LEVEL SECURITY;
+ALTER POLICY registos_staff ON public.hotmart_registos USING ((select public.is_staff((select auth.uid()))));
+ALTER POLICY estornos_staff_read ON public.hotmart_estornos USING ((select public.is_staff((select auth.uid()))));
+ALTER POLICY estornos_staff_update ON public.hotmart_estornos USING ((select public.is_staff((select auth.uid())))) WITH CHECK ((select public.is_staff((select auth.uid()))));
+REVOKE UPDATE ON public.hotmart_estornos FROM authenticated; GRANT UPDATE(resolvido) ON public.hotmart_estornos TO authenticated;
+CREATE FUNCTION public.receber_lote_hotmart(p_vendas jsonb,p_evento_em timestamptz) RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE venda jsonb; n integer:=0; BEGIN FOR venda IN SELECT value FROM jsonb_array_elements(p_vendas) LOOP IF public.receber_venda_hotmart(venda,p_evento_em) THEN n:=n+1; END IF; END LOOP; RETURN n; END $$;
+REVOKE ALL ON FUNCTION public.receber_lote_hotmart(jsonb,timestamptz) FROM PUBLIC,anon,authenticated; GRANT EXECUTE ON FUNCTION public.receber_lote_hotmart(jsonb,timestamptz) TO service_role;
+CREATE FUNCTION public.bloquear_estornos_abertos() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF NEW.estado='aprovado' AND OLD.estado IS DISTINCT FROM NEW.estado AND EXISTS(SELECT 1 FROM hotmart_estornos WHERE mes=NEW.id AND NOT resolvido) THEN RAISE EXCEPTION 'Há estornos Hotmart por tratar neste mês'; END IF; RETURN NEW; END $$;
+CREATE TRIGGER estornos_antes_aprovar BEFORE UPDATE ON public.meses FOR EACH ROW EXECUTE FUNCTION public.bloquear_estornos_abertos();

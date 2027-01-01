@@ -131,8 +131,8 @@ function Painel() {
                 className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${aba === id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary hover:text-secondary-foreground"}`}
               >
                 {nome}
-                {id === "pendencias" && dados && dados.pendencias.length > 0 && (
-                  <span className="ml-1.5 rounded-full bg-coral px-1.5 text-xs text-foreground">{dados.pendencias.length}</span>
+                {id === "pendencias" && dados && dados.pendencias.length + dados.alertasEstorno.length > 0 && (
+                  <span className="ml-1.5 rounded-full bg-coral px-1.5 text-xs text-foreground">{dados.pendencias.length + dados.alertasEstorno.length}</span>
                 )}
                 {id === "vendas" && avisosAbertos > 0 && (
                   <span className="ml-1.5 rounded-full bg-sun px-1.5 text-xs text-sun-foreground">{avisosAbertos}</span>
@@ -170,7 +170,7 @@ function Painel() {
             {aba === "pendencias" && <AdminPendencias dados={dados} mes={mes} />}
             {aba === "observacoes" && <AdminObsAcertos mes={mes} />}
             {aba === "revisao" && <AdminRevisao dados={dados} mes={mes} papel={papel} />}
-            {aba === "pagamentos" && <AdminPagamentos dados={dados} mes={mes} />}
+            {aba === "pagamentos" && <AdminPagamentos dados={dados} mes={mes} staff />}
             {aba === "utilizadores" && <AdminUtilizadores podeGerir={papel === "admin"} />}
             {aba === "meu" && meuVendedor && <VendedorPainel dados={dados} vendedor={meuVendedor} mes={mes} />}
           </>

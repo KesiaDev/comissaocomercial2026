@@ -29,6 +29,27 @@
       "when": 1797430909873,
       "tag": "0003_avisos_venda",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798833730355,
+      "tag": "0004_hotmart_automatica_publicacao",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798833789558,
+      "tag": "0005_hotmart_lotes_regras",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798833994392,
+      "tag": "0006_publicacao_validacao_servidor",
+      "breakpoints": true
     }
   ]
 }

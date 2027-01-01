@@ -8,6 +8,9 @@ export interface MesInfo {
   cotacao_eur: number | null;
   roleta_fora: boolean;
   wise_sincronizado_em: string | null;
+  hotmart_sincronizado_em: string | null;
+  hotmart_quantidade: number;
+  publicado_em: string | null;
 }
 export interface GiroFeito {
   id: string;
@@ -26,7 +29,7 @@ function ok<T>(r: { data: T | null; error: { message: string } | null }): T {
 
 export async function carregarMes(
   mes: string,
-): Promise<{ info: MesInfo; giros: GiroFeito[]; resultado: ResultadoMes }> {
+): Promise<{ info: MesInfo; giros: GiroFeito[]; resultado: ResultadoMes; alertasEstorno: { id: string; transacao: string; mes_original: string; estado: string }[] }> {
   const vendas: Venda[] = [];
   for (let de = 0; ; de += 1000) {
     const pagina = ok(
@@ -55,6 +58,9 @@ export async function carregarMes(
     cotacao_eur: linhaMes.data?.cotacao_eur ?? null,
     roleta_fora: linhaMes.data?.roleta_fora ?? false,
     wise_sincronizado_em: linhaMes.data?.wise_sincronizado_em ?? null,
+    hotmart_sincronizado_em: linhaMes.data?.hotmart_sincronizado_em ?? null,
+    hotmart_quantidade: linhaMes.data?.hotmart_quantidade ?? 0,
+    publicado_em: linhaMes.data?.publicado_em ?? null,
   };
   const girosFeitos = ok(giros);
   const entrada: EntradaMes = {
@@ -66,7 +72,8 @@ export async function carregarMes(
     acertos: ok(acertos),
     giros: girosFeitos,
   };
-  return { info, giros: girosFeitos, resultado: calcularMes(entrada) };
+  const estornos = ok(await supabaseAdmin.from("hotmart_estornos").select("id,transacao,mes_original,estado").eq("mes", mes).eq("resolvido", false).order("created_at").limit(1000));
+  return { info, giros: girosFeitos, resultado: calcularMes(entrada), alertasEstorno: estornos };
 }
 
 export async function gravarGiro(g: {

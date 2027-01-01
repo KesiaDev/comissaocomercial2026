@@ -113,15 +113,8 @@ export const buscarCotacao = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     const { data: staff } = await context.supabase.rpc("is_staff", { _user_id: context.userId });
     if (!staff) throw new Error("Sem acesso.");
-    const ano = Number(data.mes.slice(0, 4));
-    const m = Number(data.mes.slice(5, 7));
-    const ultimo = new Date(Date.UTC(ano, m, 0)).toISOString().slice(0, 10);
-    const hoje = new Date().toISOString().slice(0, 10);
-    const dia = ultimo < hoje ? ultimo : "latest";
-    const r = await fetch(`https://api.frankfurter.dev/v1/${dia}?base=EUR&symbols=BRL`);
-    if (!r.ok) return { cotacao: null, data: null };
-    const corpo = (await r.json()) as { date?: string; rates?: { BRL?: number } };
-    return { cotacao: corpo.rates?.BRL ?? null, data: corpo.date ?? null };
+    const { lerCotacaoDoMes } = await import("./cotacao.server");
+    return lerCotacaoDoMes(data.mes);
   });
 
 export const sincronizarWise = createServerFn({ method: "POST" })

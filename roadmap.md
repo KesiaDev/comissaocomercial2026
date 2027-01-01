@@ -19,3 +19,11 @@
 - [x] Importar Hotmart abre sozinho o mês do ficheiro (antes ficava no mês atual e parecia vazio)
 - [x] Dezembro/2026: 248 vendas importadas, cotação 6,0522 (BCE 31/12), split da Patrícia Isabel Mendes (parcela 2) descontado à Gisele
 - [ ] Dezembro/2026, espera pela Késia: vendas sem vendedor, 2 Taxas Iniciais da Gisele por cookie (live.zoom), parcelas da Celina e da Georgina, 2 splits (Andreia Carreto, Alcionio Silva), 38 Wise sem vendedor, split da Laura Freitas
+
+## Automatização pedida em 01/01/2027
+- [ ] Receção Hotmart autenticada, parser e registo, preservação do CSV e trabalho manual
+- [ ] Sincronização horária Hotmart + botão e última atualização — ativação espera pelas credenciais
+- [ ] Cotação mensal automática e criação do novo mês
+- [ ] Avisos de estornos de meses aprovados e resumo para revisão
+- [ ] Publicar pagamentos aprovados e guia do vendedor
+- [ ] Testes, verificação no painel e instruções de configuração Hotmart
