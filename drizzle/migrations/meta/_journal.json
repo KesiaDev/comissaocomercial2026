@@ -50,6 +50,13 @@
       "when": 1798833994392,
       "tag": "0006_publicacao_validacao_servidor",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798840677803,
+      "tag": "0007_meses_leitura_gestao",
+      "breakpoints": true
     }
   ]
 }

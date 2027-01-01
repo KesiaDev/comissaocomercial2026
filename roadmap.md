@@ -2,9 +2,10 @@
 
 - [x] Plataforma base: acessos, regras de comissão, ecrãs de vendedor e admin, roleta
 - [x] Passo a passo para a Késia obter as credenciais da API Hotmart (dado no chat)
-- [ ] Ligação automática à Hotmart (sync + webhook) — espera pelas credenciais da conta LLMIDIA
+- [x] Ligação automática à Hotmart: credenciais guardadas, consulta real verificada e horário ativo
+- [ ] Késia configurar o webhook 2.0.0 na Hotmart e enviar uma notificação de teste; o token já está guardado
 - [x] Leitura automática da planilha "Wise recebimentos" (sincronização horária + botão "Atualizar agora" na aba Wise)
-- [ ] "Publicar" pagamentos — a definição estava na parte cortada do primeiro ficheiro
+- [x] Publicar pagamentos aprovados para a equipa, com data e distinção provisório/final
 - [ ] Confirmar com a Késia: gestão de 1% com ou sem 0,935 na Hotmart; % de "outros produtos" para Gisele/Rita/João; valor cheio em vendas parceladas; validar novembro/2026 com dados reais
 - [x] Marcar as vendas sem equipa de novembro/2026 como sem comissão e voltar a conferir o fecho
 - [x] Retirar a Pamela da equipa atual e remover o acesso dela, mantendo o histórico de novembro
@@ -21,10 +22,12 @@
 - [ ] Dezembro/2026, espera pela Késia: vendas sem vendedor, 2 Taxas Iniciais da Gisele por cookie (live.zoom), parcelas da Celina e da Georgina, 2 splits (Andreia Carreto, Alcionio Silva), 38 Wise sem vendedor, split da Laura Freitas
 
 ## Automatização pedida em 01/01/2027
-- [ ] Receção Hotmart autenticada, parser e registo, preservação do CSV e trabalho manual
-- [ ] Sincronização horária Hotmart + botão e última atualização — ativação espera pelas credenciais
-- [ ] Cotação mensal automática e criação do novo mês
-- [ ] Avisos de estornos de meses aprovados e resumo para revisão
-- [ ] Publicar pagamentos aprovados e guia do vendedor
-- [ ] Testes, verificação no painel e instruções de configuração Hotmart
-- [ ] Publicar a versão autorizada pela Késia e ativar os horários depois da publicação
+- [x] Receção Hotmart autenticada, parser e registo, preservação do CSV e trabalho manual (teste real de preservação com venda fictícia removida)
+- [x] Sincronização horária Hotmart + botão e última atualização: consulta real guardou 16 vendas, recuperação por lotes retomáveis
+- [x] Cotação mensal automática e criação do novo mês: horário ativo no dia 1, fecha mês anterior sem substituir cotação manual
+- [x] Avisos de estornos de meses aprovados e resumo para revisão
+- [x] Publicar pagamentos aprovados e guia do vendedor
+- [x] 49 testes a passar, painel verificado e instruções de configuração Hotmart fornecidas
+- [x] Versão publicada: endereços Hotmart confirmados; horários ativos Wise, Hotmart e BCE
+- [x] Acesso direto aos meses restringido à equipa de gestão; nova verificação básica sem alertas
+- [ ] Confirmar primeiro envio real do webhook e primeira execução automática dos horários; aguardam configuração da Hotmart e horário previsto

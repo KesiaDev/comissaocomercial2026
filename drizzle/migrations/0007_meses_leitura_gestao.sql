@@ -1,0 +1,1 @@
+ALTER POLICY meses_select ON public.meses TO authenticated USING ((select public.is_staff((select auth.uid()))));
