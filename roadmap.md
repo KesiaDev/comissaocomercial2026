@@ -27,3 +27,4 @@
 - [ ] Avisos de estornos de meses aprovados e resumo para revisão
 - [ ] Publicar pagamentos aprovados e guia do vendedor
 - [ ] Testes, verificação no painel e instruções de configuração Hotmart
+- [ ] Publicar a versão autorizada pela Késia e ativar os horários depois da publicação
