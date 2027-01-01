@@ -19,7 +19,11 @@
 - [x] Acessos criados: andressa (Marketing) e aline (Financeiro)
 - [x] Importar Hotmart abre sozinho o mês do ficheiro (antes ficava no mês atual e parecia vazio)
 - [x] Dezembro/2026: 248 vendas importadas, cotação 6,0522 (BCE 31/12), split da Patrícia Isabel Mendes (parcela 2) descontado à Gisele
-- [ ] Dezembro/2026, espera pela Késia: vendas sem vendedor, 2 Taxas Iniciais da Gisele por cookie (live.zoom), parcelas da Celina e da Georgina, 2 splits (Andreia Carreto, Alcionio Silva), 38 Wise sem vendedor, split da Laura Freitas
+- [ ] Dezembro/2026, espera pela Késia: vendas sem vendedor, 2 Taxas Iniciais da Gisele por cookie (live.zoom), parcelas da Celina e da Georgina, 2 splits (Andreia Carreto, Alcionio Silva), restantes Wise sem vendedor, split da Laura Freitas
+- [x] Wise dezembro: dois Accelerator da Késia de €2600, cinco mentorias atribuídas e oito recebimentos de evento sem comissão
+- [x] Sincronização Wise liga manual à planilha pela mesma pessoa e valor inequívocos, preservando vendedor, produto e meta
+- [x] Fecho da Késia conferido no painel: meta €9910, bónus €210 (R$1270,96), 8 giros ganhos, 0 feitos; 54 testes passam
+- [ ] Aline confirmar as datas provisórias de 26/12 dos recebimentos de Bruno e André antes de aprovar dezembro
 
 ## Automatização pedida em 01/01/2027
 - [x] Receção Hotmart autenticada, parser e registo, preservação do CSV e trabalho manual (teste real de preservação com venda fictícia removida)

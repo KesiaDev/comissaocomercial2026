@@ -1,8 +1,42 @@
 import { describe, expect, it } from "vitest";
 
-import { abaDoMes, extrairLinhasWise } from "@/lib/wise-sheets";
+import { abaDoMes, extrairLinhasWise, reconciliarManuaisWise } from "@/lib/wise-sheets";
 
 describe("planilha Wise recebimentos", () => {
+  const linha = extrairLinhasWise("2026-12", "12/26", [
+    ["26/12/2026", "André Filipe da Silva Gonçalves", "2600", "", "", "ACC"],
+  ])[0]!;
+
+  it("liga a mesma pessoa e €2600 à manual, sem inserir uma segunda linha", () => {
+    const resultado = reconciliarManuaisWise([linha], [{
+      id: "manual", origem_chave: null, recebimento: " ANDRE FILIPE DA SILVA GONCALVES ", valor_eur: 2600,
+    }]);
+    expect(resultado.ligacoes).toEqual([{ id: "manual", linha }]);
+    expect(resultado.novas).toEqual([]);
+  });
+
+  it("não liga pessoas ou valores diferentes", () => {
+    const resultado = reconciliarManuaisWise([linha], [
+      { id: "outro-valor", origem_chave: null, recebimento: linha.recebimento, valor_eur: 600 },
+      { id: "outra-pessoa", origem_chave: null, recebimento: "Bruno Fernandes Luiz", valor_eur: 2600 },
+    ]);
+    expect(resultado.ligacoes).toEqual([]);
+    expect(resultado.novas).toEqual([linha]);
+  });
+
+  it("uma linha já ligada não volta a ser inserida ou reconciliada", () => {
+    const resultado = reconciliarManuaisWise([linha], [{
+      id: "ligada", origem_chave: linha.origem_chave, recebimento: linha.recebimento, valor_eur: 2600,
+    }]);
+    expect(resultado).toEqual({ ligacoes: [], novas: [] });
+  });
+
+  it("não escolhe ao acaso entre recebimentos iguais", () => {
+    const manual = { id: "manual", origem_chave: null, recebimento: linha.recebimento, valor_eur: 2600 };
+    expect(reconciliarManuaisWise([linha], [manual, { ...manual, id: "outro" }]).ligacoes).toEqual([]);
+    expect(reconciliarManuaisWise([linha, { ...linha, origem_chave: "sheets:12/26:r2" }], [manual]).ligacoes).toEqual([]);
+  });
+
   it("converte o mês AAAA-MM na aba MM/AA", () => {
     expect(abaDoMes("2026-11")).toBe("11/26");
     expect(abaDoMes("2026-01")).toBe("01/26");

@@ -14,6 +14,35 @@ export interface LinhaPlanilhaWise {
   vendedor: Vendedor | null;
 }
 
+export interface RecebimentoExistenteWise {
+  id: string;
+  origem_chave: string | null;
+  recebimento: string;
+  valor_eur: number;
+}
+
+/** Liga uma entrada manual à planilha apenas quando pessoa e valor são inequívocos. */
+export function reconciliarManuaisWise(
+  linhas: readonly LinhaPlanilhaWise[],
+  existentes: readonly RecebimentoExistenteWise[],
+) {
+  const identidade = (r: { recebimento: string; valor_eur: number }) =>
+    `${normalizar(r.recebimento).replace(/\s+/g, " ")}:${Math.round(Number(r.valor_eur) * 100)}`;
+  const chaves = new Set(existentes.map((r) => r.origem_chave).filter(Boolean));
+  const novas = linhas.filter((l) => !chaves.has(l.origem_chave));
+  const ligacoes: { id: string; linha: LinhaPlanilhaWise }[] = [];
+  for (const linha of novas) {
+    const chave = identidade(linha);
+    const manuais = existentes.filter((r) => r.origem_chave === null && identidade(r) === chave);
+    const naPlanilha = linhas.filter((r) => identidade(r) === chave);
+    if (manuais.length !== 1 || naPlanilha.length !== 1) continue;
+    const manual = manuais[0];
+    if (manual) ligacoes.push({ id: manual.id, linha });
+  }
+  const ligadas = new Set(ligacoes.map((r) => r.linha.origem_chave));
+  return { ligacoes, novas: novas.filter((l) => !ligadas.has(l.origem_chave)) };
+}
+
 /** Converte "2026-11" no nome da aba da planilha: "11/26". */
 export function abaDoMes(mes: string): string {
   return `${mes.slice(5, 7)}/${mes.slice(2, 4)}`;

@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-import { WISE_SPREADSHEET_ID, abaDoMes, extrairLinhasWise } from "./wise-sheets";
+import { WISE_SPREADSHEET_ID, abaDoMes, extrairLinhasWise, reconciliarManuaisWise } from "./wise-sheets";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/google_sheets/v4";
 
@@ -48,7 +48,6 @@ export async function sincronizarWiseDoMes(mes: string): Promise<ResultadoSincWi
     .from("wise")
     .select("id, origem_chave, data, recebimento, valor_eur, descricao")
     .eq("mes", mes)
-    .not("origem_chave", "is", null)
     .limit(5000);
   if (existentesRes.error) throw new Error(existentesRes.error.message);
 
@@ -58,7 +57,19 @@ export async function sincronizarWiseDoMes(mes: string): Promise<ResultadoSincWi
       .map((r) => [r.origem_chave, r]),
   );
 
-  const novas = linhas.filter((l) => !porChave.has(l.origem_chave));
+  const { novas, ligacoes } = reconciliarManuaisWise(linhas, existentesRes.data ?? []);
+  // Converte a própria linha manual em sincronizada: nunca há duas linhas nem se
+  // perdem vendedor, produto, meta, valor cheio, evento ou a descrição manual.
+  for (const { id, linha } of ligacoes) {
+    const ligacao = await supabaseAdmin.from("wise").update({
+      origem_chave: linha.origem_chave,
+      data: linha.data,
+      recebimento: linha.recebimento,
+      valor_eur: linha.valor_eur,
+    }).eq("id", id).eq("mes", mes).is("origem_chave", null).select("id");
+    if (ligacao.error) throw new Error(ligacao.error.message);
+    if (ligacao.data?.length !== 1) throw new Error("O recebimento mudou durante a atualização. Atualiza novamente.");
+  }
   if (novas.length > 0) {
     const ins = await supabaseAdmin.from("wise").insert(
       novas.map((l) => ({
@@ -75,7 +86,7 @@ export async function sincronizarWiseDoMes(mes: string): Promise<ResultadoSincWi
     if (ins.error) throw new Error(ins.error.message);
   }
 
-  let atualizadas = 0;
+  let atualizadas = ligacoes.length;
   for (const l of linhas) {
     const atual = porChave.get(l.origem_chave);
     if (!atual) continue;
